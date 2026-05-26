@@ -72,7 +72,7 @@ The platform integrates directly with SQL Server databases used during productio
 The project follows a layered MVC architecture with repository-based data access.
 
 ```text
-CRUD_QRVALIDATE/
+Manufacturing-Scan-Management/
 |-- Controllers/     MVC controllers
 |-- Data/            DbContext configuration
 |-- DTO/             Data transfer objects
@@ -165,11 +165,17 @@ The system also relies on SQL views for:
 
 The system validates the operator using the employee number and dynamically enables modules based on assigned permissions.
 
-![Login](DOCS/IMAGES/login.png)
+### PartNumbers Modules
+Users can:
+
+- search, create, update, and delete Part Numbers, Suppliers, and Customers;
+- export Part Number records to Excel.
+
+![Database Modules](DOCS/IMAGES/Database-Modules.png)
 
 ---
 
-### Production Validation
+### Manufacturing Scan Platform Modules
 
 Users can:
 
@@ -179,7 +185,10 @@ Users can:
 - track electrical tests,
 - and export production history.
 
-![Validation](DOCS/IMAGES/validation.png)
+![Manufacturing Scan Platform Modules](DOCS/IMAGES/Manufacturing-Scan-Platform-Modules.png)
+
+
+
 
 ---
 
@@ -192,13 +201,25 @@ Administrators can maintain:
 - part numbers,
 - and production master catalogs.
 
-![Administration](DOCS/IMAGES/admin.png)
+The visual references used in this README are stored under `DOCS/IMAGES/`.
 
 ---
 
 ## Excel Export
 
 The Juliana module supports exporting filtered production records to Excel using `ClosedXML`.
+
+---
+
+## Related Projects
+
+This application is part of a manufacturing traceability ecosystem composed of multiple services and operational platforms.
+
+| Project | Description |
+|---|---|
+| `Manufacturing-Scan-Platform(https://github.com/cuaj990804/Manufacturing-Scan-Platform)` | Main platform responsible for receiving and processing production scans |
+
+
 
 ---
 
