@@ -1,0 +1,93 @@
+﻿@model CRUD_QRVALIDATE.DTO.CustomerDTO
+
+@{
+    Layout = null;
+    var customerOptions = ViewBag.CustomerOptions as List<string>;
+}
+<style>
+    .required:after {
+        content: " *";
+        color: red;
+    }
+
+    /* Opcional: Si quieres asegurarte de que el label no tenga color rojo en todo el texto, usa este estilo */
+    .required {
+        color: black;
+    }
+</style>
+
+<div class="modal-body">
+    <form asp-action="Create" id="CreateForm" autocomplete="off" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group">
+            <div class="row">
+                <div class="col-md-6">
+                    <label asp-for="Customer" class="control-label required">Cliente</label>
+                    <input asp-for="Customer" list="customerOptions" class="form-control" placeholder="Seleccione o ingrese un cliente" required />
+                    <datalist id="customerOptions">
+                        @foreach (var customer in customerOptions)
+                        {
+                            <option value="@customer"></option>
+                        }
+                    </datalist>
+                    <small class="form-text text-muted">Ejemplo: ZF</small>
+                    <span asp-validation-for="Customer" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="customer_name" class="control-label required">Nombre del cliente</label>
+                    <input asp-for="customer_name" class="form-control" required />
+                    <small class="form-text text-muted">Ejemplo: ZF LOGISTIC CENTER ACTIVE & PASSIVE</small>
+                    <span asp-validation-for="customer_name" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <label asp-for="customer_number" class="control-label required">Numero de Cliente</label>
+                    <input asp-for="customer_number" class="form-control" required />
+                    <span asp-validation-for="customer_number" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="customer_suppliernumber" class="control-label required">Numero de Proveedor</label>
+                    <input asp-for="customer_suppliernumber" class="form-control" required />
+                    <span asp-validation-for="customer_suppliernumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="customer_plantnumber" class="control-label">Numero de planta</label>
+                    <input asp-for="customer_plantnumber" class="form-control" />
+                    <span asp-validation-for="customer_plantnumber" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <label asp-for="customer_address1" class="control-label required">Direccion #1</label>
+                    <input asp-for="customer_address1" class="form-control" placeholder="Ingrese calle, número, colonia y CP" required />
+                    <small class="form-text text-muted">Ejemplo: AV. CRISTOBAL COLON 22101, P. INDUSTRIAL</small>
+                    <span asp-validation-for="customer_address1" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="customer_address2" class="control-label required">Direccion #2</label>
+                    <input asp-for="customer_address2" class="form-control" placeholder="Ingrese CP, ciudad y estado" required />
+                    <small class="form-text text-muted">Ejemplo: CHIHUAHUA, CHIHUAHUA, 31170</small>
+                    <span asp-validation-for="customer_address2" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="submit" id="btn-add" form="CreateForm" class="btn btn-primary guardar-btn">Guardar</button>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        $('input').on('input', function () {
+            $(this).val($(this).val().toUpperCase());
+        });
+        
+    });
+</script>

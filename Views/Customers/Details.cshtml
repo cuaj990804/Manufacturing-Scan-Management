@@ -1,0 +1,118 @@
+﻿@model CRUD_QRVALIDATE.DTO.CustomerDTO
+@{
+    Layout = null;
+}
+<div class="modal-body">
+
+    <dl class="row">
+        <dt class="col-sm-2">
+            Cliente
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Customer)
+        </dd>
+        <dt class="col-sm-2">
+            Nombre
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.customer_name)
+        </dd>
+        <dt class="col-sm-2">
+            # Cliente
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.customer_number)
+        </dd>
+        <dt class="col-sm-2">
+            # proveedor
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.customer_suppliernumber)
+        </dd>
+        <dt class="col-sm-2">
+            # planta
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.customer_plantnumber)
+        </dd>
+        <dt class="col-sm-2">
+            Direccion #1
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.customer_address1)
+        </dd>
+
+
+        <dt class="col-sm-2">
+            Direccion #2
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.customer_address2)
+        </dd>
+    </dl>
+</div>
+<div class="modal-footer">
+    <button type="button" id="edit-btn" form="createForm" class="btn btn-info" onclick="edit(@Model.customer_id)">Editar</button>
+    @if (User.HasClaim("Permission", "Eliminar"))
+    {
+        <button type="submit" id="btn-delete" form="createForm" class="btn btn-danger guardar-btn" onclick="confirmDelete(@Model.customer_id)">Eliminar</button>
+    }
+    
+
+</div>
+
+<script>
+    function confirmDelete(id) {
+        Swal.fire({
+            title: "¿Estás seguro?",
+            text: "Si procedes, esta acción será permanente e irreversible. Se eliminarán por completo todos los registros y datos relacionados con este elemento. ",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Sí, eliminarlo"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '@Url.Action("Delete", "Customers")',
+                    data: { id: id },
+                    type: "DELETE",
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: "success",
+                                title: response.message,
+                                showConfirmButton: false,
+                                timer: 1300
+                            }).then(() => {
+                                window.location = "/Customers/Index";
+                            });
+                        } else {
+                            Swal.fire("Error", response.message, "error");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        Swal.fire("Error", "No se pudo eliminar el registro.", "error");
+                    }
+                });
+            }
+        });
+    }
+
+    function edit(id) {
+
+        $.get('@Url.Action("Edit", "Customers")/' + id, function (data) {
+            $('#CreateModalBody').html(data);
+            $('#ModalTitle').text('Editar Cliente');
+            $('#CreateModal').modal('show');
+
+        });
+
+    }
+
+
+
+</script>
+
+
+

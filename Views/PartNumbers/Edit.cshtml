@@ -1,0 +1,240 @@
+﻿@model CRUD_QRVALIDATE.DTO.PartNumbersDTO
+
+@{
+    Layout = null;
+    var customerOptions = ViewBag.CustomerOptions as List<string>;
+    var ColorOptions = ViewBag.ColorOptions as List<string>;
+    var UOMOptions = ViewBag.UOMOptions as List<string>;
+    var TypeOptions = ViewBag.TypeOptions as List<string>;
+
+}
+<style>
+    .required:after {
+        content: " *";
+        color: red;
+    }
+
+    /* Opcional: Si quieres asegurarte de que el label no tenga color rojo en todo el texto, usa este estilo */
+    .required {
+        color: black;
+    }
+</style>
+
+<div class="modal-body">
+    <form id="EditForm" autocomplete="off" asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group">
+            <div class="row">
+                <input type="hidden" asp-for="partnumber_id" />
+                <div class="col-md-6">
+                    <label asp-for="customer_id" class="control-label required">Cliente</label>
+                    <select asp-for="customer_id" class="form-control required" placeholder="Seleccione un cliente" id="customerSelect" asp-items="ViewBag.Customers" required>
+                        
+                    </select>
+                    <span asp-validation-for="customer_id" class="text-danger"></span>
+
+                </div>
+                <div class="col-md-6">
+                    <label class="control-label">Direccion</label>
+                    <input class="form-control required" id="customerAddress" readonly />
+                    <span asp-validation-for="Customer.customer_address1" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label asp-for="supplier_id" class="control-label required">Proveedor</label>
+                    <select asp-for="supplier_id" class="form-control" id="supplierSelect" asp-items="ViewBag.Suppliers"  required>
+                        
+                    </select>
+                    <span asp-validation-for="customer_id" class="text-danger"></span>
+
+                </div>
+                <div class="col-md-6">
+                    <label class="control-label required">Direccion</label>
+                    <input class="form-control" id="supplierAddress" readonly required />
+                    <span asp-validation-for="Customer.customer_address1" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label asp-for="partnumber" class="control-label required">Numero de parte</label>
+                    <input asp-for="partnumber" class="form-control required" required />
+                    <span asp-validation-for="partnumber" class="text-danger"></span>
+
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="partnumber_program" class="control-label required">Programa</label>
+                    <input asp-for="partnumber_program" class="form-control required" required />
+                    <span asp-validation-for="partnumber_program" class="text-danger"></span>
+
+                </div>
+                <div class="col-md-12">
+                    <label asp-for="partnumber_description" class="control-label required">Descripcion</label>
+                    <input asp-for="partnumber_description" class="form-control" required />
+                    <span asp-validation-for="partnumber_description" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="partnumber_uom" class="control-label required">Unidad de medida</label> 
+                    <input asp-for="partnumber_uom" list="UOMOptions" class="form-control" placeholder="Seleccione o ingrese una UOM" required />
+                    <datalist id="UOMOptions">
+                        @foreach (var uom in UOMOptions)
+                        {
+                            <option value="@uom"></option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="partnumber_uom" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="partnumber_po" class="control-label">Orden de Compra</label>
+                    <input asp-for="partnumber_po" class="form-control" />
+                    <span asp-validation-for="partnumber_po" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="partnumber_revision" class="control-label required">Revision</label>
+                    <input asp-for="partnumber_revision" class="form-control" required />
+                    <span asp-validation-for="partnumber_revision" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="partnumber_type" class="control-label required">Tipo</label>
+                    <input asp-for="partnumber_type" list="TypeOptions" class="form-control" placeholder="Seleccione o ingrese un Tipo" required />
+                    <datalist id="TypeOptions">
+                        @foreach (var type in TypeOptions)
+                        {
+                            <option value="@type"></option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="partnumber_type" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="partnumber_color" class="control-label">Color</label>
+                    <input asp-for="partnumber_color" list="ColorOptions" class="form-control" placeholder="Seleccione o ingrese un Color" />
+                    <datalist id="ColorOptions">
+                        @foreach (var color in ColorOptions)
+                        {
+                            <option value="@color"></option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="partnumber_color" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="partnumber_state" class="control-label required">Estado</label>
+                    <select asp-for="partnumber_state" class="form-control" required>
+                        <option value="" disabled selected>Seleccione un estado</option>
+                        <option value="ACTIVE">ACTIVADO</option>
+                        <option value="INACTIVE">DESACTIVADO</option>
+
+                    </select>
+                    <span asp-validation-for="partnumber_state" class="text-danger"></span>
+                </div>
+            </div>
+
+        </div>
+
+
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="submit" id="edith-btn" form="EditForm" class="btn btn-primary guardar-btn">Guardar</button>
+</div>
+
+
+<script>
+
+    document.getElementById('customerSelect').addEventListener('change', function () {
+        const selectedValue = this.value; // Obtén el ID seleccionado
+
+        if (selectedValue) {
+            // Realiza una solicitud GET al servidor para obtener la dirección
+            fetch(`/PartNumbers/GetCustomerAddress?customerId=${selectedValue}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Actualiza el campo de entrada con la dirección obtenida
+                        document.getElementById('customerAddress').value = data.address;
+                    } else {
+                        console.error(data.message);
+                        document.getElementById('customerAddress').value = '';
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        } else {
+            // Si no hay selección, limpia el campo de entrada
+            document.getElementById('customerAddress').value = '';
+        }
+    });
+
+    document.getElementById('supplierSelect').addEventListener('change', function () {
+        const selectedValue = this.value; // Obtén el ID seleccionado
+
+        if (selectedValue) {
+            // Realiza una solicitud GET al servidor para obtener la dirección
+            fetch(`/PartNumbers/GetSupplierAddress?supplierId=${selectedValue}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Actualiza el campo de entrada con la dirección obtenida
+                        document.getElementById('supplierAddress').value = data.address;
+                    } else {
+                        console.error(data.message);
+                        document.getElementById('supplierAddress').value = '';
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        } else {
+            // Si no hay selección, limpia el campo de entrada
+            document.getElementById('supplierAddress').value = '';
+        }
+    });   
+    $(document).ready(function () {
+        $('input').on('input', function () {
+            $(this).val($(this).val().toUpperCase());
+        });
+        $("#edith-btn").click(function (e) {
+            e.preventDefault(); // Evita que el formulario se envíe automáticamente
+
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "¡Estás a punto de guardar los cambios!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Sí, guardar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Si el usuario confirma, enviamos los datos del formulario mediante AJAX
+                    $.ajax({
+                        url: $('#EditForm').attr('action'), // Usa la URL del formulario
+                        type: 'POST',
+                        data: $('#EditForm').serialize(), // Serializa los datos del formulario
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: response.message,
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then(() => {
+                                    window.location.reload(); // Recarga la página o redirige según lo necesites
+                                });
+                            } else {
+                                Swal.fire("Error", response.message, "error");
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            Swal.fire("Error", "Hubo un error al procesar la solicitud.", "error");
+                        }
+                    });
+                }
+            });
+        });
+
+
+    });
+</script>

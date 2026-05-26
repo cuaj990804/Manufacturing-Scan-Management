@@ -1,0 +1,427 @@
+﻿@model IEnumerable<CRUD_QRVALIDATE.Models.JulianTestView>
+
+@{
+    ViewData["Title"] = "Index";
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+    /* Estilos para tooltip */
+    .tooltip-inner {
+        max-width: 500px; /* Ancho máximo */
+        background-color: #333;
+        
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 0.9em;
+        text-align: left;
+    }
+
+    
+
+    .tooltip.bs-tooltip-top .tooltip-arrow::before {
+        border-top-color: #333;
+        bottom: 0;
+
+        margin-left: -400px;
+        border-width: 5px 5px 0;
+        border-top-color: #333;
+    }
+    .table th,
+    .table td {
+        max-width: 70px; /* Ajusta este valor según tus necesidades */
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left; /* Alineación a la izquierda */
+    }
+
+    .long-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 400px;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+
+    .btn-excel {
+        background-color: #107C10; /* Verde oscuro similar al logo de Excel */
+        color: white; /* Texto blanco */
+        padding: 8px 16px; /* Espaciado interno */
+        border: none; /* Sin borde */
+        border-radius: 4px; /* Bordes redondeados */
+        cursor: pointer; /* Cursor en forma de mano al pasar por encima */
+    }
+
+    .btn-search {
+        background-color: #276897; /* Verde oscuro similar al logo de Excel */
+        color: white; /* Texto blanco */
+        padding: 8px 16px; /* Espaciado interno */
+        border: none; /* Sin borde */
+        border-radius: 4px; /* Bordes redondeados */
+        cursor: pointer; /* Cursor en forma de mano al pasar por encima */
+    }
+
+        .btn-search:hover {
+            background-color: #234d6f; /* Tono más oscuro al pasar el ratón */
+        }
+
+
+
+    tfoot input {
+        width: 100%;
+        padding: 3px;
+        box-sizing: border-box;
+    }
+
+
+    .btn-excel:hover {
+        background-color: #0F6B0F; /* Tono más oscuro al pasar el ratón */
+    }
+
+    .btn-filter-active {
+        background-color: red; /* Color rojo cuando el filtro está activo */
+        color: white;
+    }
+
+        .btn-filter-active:hover {
+            background-color: #e60000; /* Rojo más oscuro para el hover del botón de filtro */
+        }
+</style>
+
+<h1>Prueba Electrica</h1>
+
+
+<table class="table table-hover" id="DataTable">
+    <thead class="table-light">
+        <tr>
+            <th>
+                Numero de parte
+            </th>
+            <th>
+                Código Juliana
+            </th>
+            <th>
+                Código Base
+            </th>
+            <th>
+                Contenedor
+            </th>
+            <th>
+                Numero Empleado
+            </th>
+            <th>
+                Fecha
+            </th>
+            <th>
+                Hora
+            </th>
+            <th>
+                Resultado
+            </th>
+            
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+<div class="modal fade" id="DatePickerModal" tabindex="-1" role="dialog" aria-labelledby="DatePickerModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="DatePickerModalLabel">Búsqueda avanzada</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form autocomplete="off">
+                    
+                    <div class="form-group">
+                        <label for="partnumberin">Número de parte</label>
+                        <input type="text" class="form-control" id="partnumberin">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="julianlabelin">Etiqueta Juliana</label>
+                        <input type="text" class="form-control" id="julianlabelin">
+                    </div>
+                    <div class="form-group">
+                        <label for="basecodein">Código Base</label>
+                        <input type="text" class="form-control" id="basecodein">
+                    </div>
+                    <div class="form-group">
+                        <label for="containerlabelin">Etiqueta Contenedor</label>
+                        <input type="text" class="form-control" id="containerlabelin">
+                    </div>
+                    <div class="form-group">
+                        <label for="employeenumberin">Número de empleado</label>
+                        <input type="text" class="form-control" id="employeenumberin">
+                    </div>
+                    <div class="form-group">
+                        <label for="min">Fecha de inicio</label>
+                        <input type="date" class="form-control" id="min">
+                    </div>
+                    <div class="form-group">
+                        <label for="max">Fecha de término</label>
+                        <input type="date" class="form-control" id="max">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="clearDateRange">Limpiar Filtros</button>
+                <button type="button" class="btn btn-primary" id="applyDateRange">Aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+
+
+
+        $('#containerCode').on('keypress', function (e) {
+            if (e.which === 13) {  // Verifica si la tecla presionada es "Enter"
+                e.preventDefault(); // Evita que la acción predeterminada ocurra (cierre del modal)
+            }
+        });
+        $(document).ready(function () {
+            $('input').on('input', function () {
+                $(this).val($(this).val().toUpperCase());
+            });
+
+            var originalSearchModalBody = $('#SearchModalBody').html();
+            var table = $('#DataTable').DataTable({
+                autoWidth: true,
+                processing: true,
+                serverSide: true,
+                'pageLength': 72,
+                searching: false,
+                ajax: {
+                    url: '/JulianTestViews/Index',
+                    type: 'POST',
+                    data: function (d) {
+                        d.startDate = $('#min').val();
+                        d.endDate = $('#max').val();
+                        d.basecode = $('#basecodein').val(); // Filtro por Cliente
+                        d.partnumber = $('#partnumberin').val(); // Filtro por Numero de parte
+                        d.julianlabel = $('#julianlabelin').val(); // Filtro por Etiqueta Juliana
+                        d.containerlabel = $('#containerlabelin').val(); // Filtro por Etiqueta Contenedor
+                        d.employeenumber = $('#employeenumberin').val(); // Filtro por Numero de empleado
+                        // Si necesitas agregar datos adicionales a la petición AJAX
+                        d.additionalParam = 'value';
+                    }
+                },
+
+                columnDefs: [{ width: '10%', targets: [0] }, { width: '15%', targets: [1] }, { width: '18%', targets: [2] }, 
+                { width: '25%', targets: [3] }, { width: '11%', targets: [4] }, { targets: [4,7], className: 'dt-body-center' }],
+                buttons: [
+                    {
+                        text: 'Filtro',
+                        className: 'btn-date-picker',
+                        action: function (e, dt, node, config) {
+                            $('#DatePickerModal').modal('show');
+                        }
+                    },
+                   
+                    {
+                        text: 'Excel',
+                        action: function (e, dt, node, config) {
+                            var startDate = $('#min').val();
+                            var endDate = $('#max').val();
+                            var customer = $('#customerin').val();
+                            var partnumber = $('#partnumberin').val();
+                            var julianlabel = $('#julianlabelin').val();
+                            var basecode = $('#basecodein').val();
+                            var containerlabel = $('#containerlabelin').val();
+                            var employeenumber = $('#employeenumberin').val();
+
+                            // Verificar si todos los valores están vacíos o nulos
+                            if (!startDate && !endDate && !customer && !partnumber && !julianlabel && !containerlabel && !employeenumber && !basecode) {
+                                // Mostrar alerta al usuario
+                                alert("Debe proporcionar al menos un filtro para exportar a Excel.");
+                                return; // Salir de la función sin realizar la solicitud AJAX
+                            }
+                            $.ajax({
+                                url: '/JulianTestViews/SaveTestExcel',
+                                type: 'GET',
+                                data: {
+                                    startDate: startDate,
+                                    endDate: endDate,
+                                    customer: customer,
+                                    partnumber: partnumber,
+                                    julianlabel: julianlabel,
+                                    basecode: basecode,
+                                    containerlabel: containerlabel,
+                                    employeenumber: employeenumber
+                                },
+                                xhrFields: {
+                                    responseType: 'blob'  // Indicar que la respuesta será un archivo binario (Excel)
+                                },
+                                success: function (response) {
+                                    // Crear un enlace temporal para descargar el archivo
+                                    var blob = response;  // El archivo recibido desde el servidor
+                                    var link = document.createElement('a');
+                                    link.href = window.URL.createObjectURL(blob);
+                                    link.download = 'Electrical Test Report.xlsx';  // Nombre del archivo a descargar
+                                    link.click();  // Simular un clic para iniciar la descarga
+                                },
+                                error: function (xhr, status, error) {
+                                    console.error('Error al exportar a Excel:', error);
+                                }
+                            });
+                        },
+                        className: 'btn-excel'
+
+
+                    },
+
+                ],
+                layout: {
+                    topStart: 'buttons'
+                },
+                initComplete: function () {
+                    this.api().rows().every(function () {
+                        $('[data-bs-toggle="tooltip"]', this.node()).tooltip({
+                            placement: 'right',
+                            trigger: 'hover'
+                        });
+                    });
+
+                    // Actualizar tooltips después de cada redibujado
+                    this.api().on('draw', function () {
+                        $('[data-bs-toggle="tooltip"]').tooltip('dispose').tooltip({
+                            placement: 'right',
+                            trigger: 'hover'
+                        });
+                    });
+
+                    // Desactivar el autocompletado del campo de búsqueda
+                    $('input[type="search"]').attr('autocomplete', 'off');
+
+
+
+                },
+                columns: [
+                    { data: 'julian_PartNumber' },
+                    { data: 'julianCode' }, 
+                    { data: 'baseCode' },
+                    {
+                        data: 'julian_MasterCode', render: function (data, type, row) {
+                            // Escapamos el texto y agregamos tooltip
+                            return '<span data-bs-toggle="tooltip" title="' + $('<div/>').text(data).html() + '" style="cursor: pointer">'
+                                + $.fn.dataTable.render.text().display(data) + '</span>';
+                        }
+                    },
+                    { data: 'julian_EmployeeNumber' },
+                    {
+                        data: 'julian_Date',
+                        render: function (data) {
+                            if (data) {
+                                const date = new Date(data);
+                                const formattedDate =
+                                    String(date.getMonth() + 1).padStart(2, '0') + '/' +
+                                    String(date.getDate()).padStart(2, '0') + '/' +
+                                    date.getFullYear();
+                                return formattedDate;
+                            }
+                            return '';
+                        }
+                    },
+                    {
+                        data: 'julian_Time',
+                        render: function (data) {
+                            return data.substring(0, 8);
+                        }
+                    },
+                    {
+                        data: 'julian_Test',
+                        render: function (data, type, row) {
+                            if (data === "OK") {
+                                return '<i class="bi bi-check-circle-fill text-success"></i>';
+                            }
+                            else {
+                                return '<i class="bi bi-x-circle-fill text-danger"></i>';
+                            }
+                            return data; // Opcional: devuelve el valor original si no es "OK"
+                        }
+                    }
+
+                ]
+
+
+
+
+            });
+            // Aplica el filtro de fecha
+            $('#applyDateRange').click(function () {
+                const startDate = $('#min').val(); // Obtiene el valor del campo de fecha de inicio
+                const endDate = $('#max').val();   // Obtiene el valor del campo de fecha de término
+
+                $('.btn-date-picker').addClass('btn-danger');
+                table.ajax.reload();
+                $('#DatePickerModal').modal('hide'); // Cierra el modal
+            });
+
+            // Limpia los filtros
+            $('#clearDateRange').click(function () {
+                $('#min').val('');
+                $('#max').val('');
+                $('#customerin').val('');
+                $('#partnumberin').val('');
+                $('#julianlabelin').val('');
+                $('#basecodein').val('');
+                $('#containerlabelin').val('');
+                $('#employeenumberin').val('');
+                $('.btn-date-picker').removeClass('btn-danger');
+                table.ajax.reload(); // Recarga los datos sin los filtros
+                $('#DatePickerModal').modal('hide');
+            });
+
+            function attachSearchEvents() {
+                $('#applySearch').on('click', function () {
+                    var containerCode = $('#containerCode').val();
+                    if (containerCode) {
+                        if (containerCode.length > 30) {
+                            console.log('Código largo:', containerCode);
+                            $.get('@Url.Action("SearchContainer", "Julians")', { code: containerCode }, function (data) {
+                                $('#SearchModalBody').html(data);
+                                $('#SearchModal').modal('show');
+                                attachSearchEvents(); // Reatachar eventos después de actualizar el contenido
+
+
+                            }).fail(function () {
+                                alert('Error al obtener los datos. Intente nuevamente.');
+                            });
+                        } else {
+                            console.log('Código corto:', containerCode);
+                            $.get('@Url.Action("SearchJulian", "Julians")', { julianQR: containerCode }, function (data) {
+                                $('#SearchModalBody').html(data);
+                                $('#SearchModal').modal('show');
+                                attachSearchEvents(); // Reatachar eventos después de actualizar el contenido
+                            }).fail(function () {
+                                alert('Error al obtener los datos. Intente nuevamente.');
+                            });
+                        }
+                    } else {
+                        alert('Por favor, ingrese un contenedor o código QR.');
+                    }
+                });
+            }
+
+            attachSearchEvents(); // Inicialmente atachar eventos
+
+            // Limpiar el contenido del modal y restaurar el contenido original cuando se cierra
+            $('#SearchModal').on('hidden.bs.modal', function () {
+                $(this).find('input[type="text"]').val(''); // Limpiar campos de texto
+                $(this).find('div#SearchModalBody').html(originalSearchModalBody); // Restaurar el contenido original
+                attachSearchEvents(); // Reatachar eventos después de restaurar el contenido original
+            });
+
+
+
+        });
+    </script>
+}

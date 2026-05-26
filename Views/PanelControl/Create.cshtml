@@ -1,0 +1,77 @@
+﻿@model CRUD_QRVALIDATE.DTO.UsersDTO
+
+@{
+    Layout = null;
+    ViewBag.Title = "Crear Usuario";
+    
+}
+
+
+@using (Html.BeginForm("Create", "PanelControl", FormMethod.Post, new { id = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        <label>Nombre</label>
+        @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control", autocomplete = "off", required = "required" })
+    </div>
+    <div class="form-group">
+        <label>Apellidos</label>
+        @Html.TextBoxFor(model => model.LastName, new { @class = "form-control", autocomplete = "off", required = "required" })
+    </div>
+    <div class="form-group">
+        <label>Numero de empleado</label>
+        @Html.TextBoxFor(model => model.EmployeeNumber, new { @class = "form-control", autocomplete = "off", required = "required" })
+    </div>
+    <div class="form-group">
+        <label>Área</label>
+        <select asp-for="Area" class="form-control" required>
+            <option value="T.I">T.I</option>
+            <option value="QUALITY">CALIDAD</option>
+            <option value="ENGINEERING">INGENIERIA</option>
+            <option value="MATERIALS">MATERIALES</option>
+        </select>
+        <span asp-validation-for="Area" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label>Rol</label>
+        <select id="UserRole" name="UserRole" class="form-control" required>
+            <option value="ADMINISTRATOR">ADMINISTRADOR</option>
+            <option value="SUPERVISOR">SUPERVISOR</option>
+            <option value="USER">USUARIO</option>
+            <option value="PRODUCTION">PRODUCCION</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Accesos</label>
+        <div>
+            @if (ViewBag.Permissions != null)
+            {
+                @foreach (var permission in ViewBag.Permissions as List<SelectListItem>)
+                {
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" name="selectedPermissions[]" value="@permission.Value" />
+                            @permission.Text
+                        </label>
+                    </div>
+                }
+            }
+        </div>
+        
+    </div>
+    
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+    
+}
+
+<script>
+    document.getElementById("form").addEventListener("submit", function (event) {
+        const checkboxes = document.querySelectorAll('input[name="selectedPermissions[]"]:checked');
+        if (checkboxes.length === 0) {
+            alert("Debes seleccionar al menos un permiso.");
+            event.preventDefault(); // Detiene el envío del formulario
+        }
+    });
+</script>

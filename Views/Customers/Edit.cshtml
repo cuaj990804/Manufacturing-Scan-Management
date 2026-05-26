@@ -1,0 +1,97 @@
+﻿@model CRUD_QRVALIDATE.DTO.CustomerDTO
+
+@{
+    Layout = null;
+}
+
+<div class="modal-body">
+    <form id="EditForm" autocomplete="off" asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="customer_id" />
+        <div class="form-group">
+            <label asp-for="Customer" class="control-label">Cliente</label>
+            <input asp-for="Customer" id="programInput" class="form-control" oninput="this.value = this.value.toUpperCase()" required />
+            <span asp-validation-for="Customer" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="customer_name" class="control-label">Nombre</label>
+            <input asp-for="customer_name" class="form-control" oninput="this.value = this.value.toUpperCase()" required />
+            <span asp-validation-for="customer_name" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="customer_number" class="control-label">Numero de Cliente</label>
+            <input asp-for="customer_number" class="form-control" oninput="this.value = this.value.toUpperCase()" required />
+            <span asp-validation-for="customer_number" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="customer_suppliernumber" class="control-label">Numero de Proveedor</label>
+            <input asp-for="customer_suppliernumber" class="form-control" oninput="this.value = this.value.toUpperCase()" />
+            <span asp-validation-for="customer_suppliernumber" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="customer_plantnumber" class="control-label">Numero de Planta</label>
+            <input asp-for="customer_plantnumber" class="form-control" oninput="this.value = this.value.toUpperCase()" required />
+            <span asp-validation-for="customer_plantnumber" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="customer_address1" class="control-label">Direccion #1</label>
+            <input asp-for="customer_address1" class="form-control" oninput="this.value = this.value.toUpperCase()" required />
+            <span asp-validation-for="customer_address1" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="customer_address2" class="control-label">Direccion #2</label>
+            <input asp-for="customer_address2" class="form-control" oninput="this.value = this.value.toUpperCase()" required />
+            <span asp-validation-for="customer_address2" class="text-danger"></span>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="button" id="btn-edit" form="EditForm" class="btn btn-primary guardar-btn">Save</button>
+
+</div>
+
+
+<script>
+    $(document).ready(function () {
+
+        $("#btn-edit").click(function (e) {
+            e.preventDefault(); // Evita que el formulario se envíe automáticamente
+
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "¡Estás a punto de guardar los cambios!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Sí, guardar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Si el usuario confirma, enviamos los datos del formulario mediante AJAX
+                    $.ajax({
+                        url: $('#EditForm').attr('action'), // Usa la URL del formulario
+                        type: 'POST',
+                        data: $('#EditForm').serialize(), // Serializa los datos del formulario
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: response.message,
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then(() => {
+                                    window.location.reload(); // Recarga la página o redirige según lo necesites
+                                });
+                            } else {
+                                Swal.fire("Error", response.message, "error");
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            Swal.fire("Error", "Hubo un error al procesar la solicitud.", "error");
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>

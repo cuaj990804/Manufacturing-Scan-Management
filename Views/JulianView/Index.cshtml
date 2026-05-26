@@ -1,0 +1,101 @@
+﻿@model IEnumerable<CRUD_QRVALIDATE.Models.JulianView>
+
+<style>
+    body {
+        margin: 0;
+    }
+
+    .btn-excel {
+        background-color: #107C10; /* Verde oscuro similar al logo de Excel */
+        color: white; /* Texto blanco */
+        padding: 8px 16px; /* Espaciado interno */
+        border: none; /* Sin borde */
+        border-radius: 4px; /* Bordes redondeados */
+        cursor: pointer; /* Cursor en forma de mano al pasar por encima */
+    }
+
+        .btn-excel:hover {
+            background-color: #0F6B0F; /* Tono más oscuro al pasar el ratón */
+        }
+
+    .INACTIVE {
+        color: #ff0000;
+        font-weight: bold;
+    }
+
+    .Active {
+        color: green;
+        font-weight: bold;
+    }
+
+</style>
+<h1>Etiquetas Julianas</h1>
+<table class="table table-hover" id="DataTable">
+    <thead class="table-light">
+        <tr>
+            <th>Cliente</th>
+            <th>Numero de parte</th>
+            <th>Programa</th>
+            <th>Revision</th>
+            <th>Tipo</th>
+            <th>Estado</th>          
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.customer</td>
+                <td>@item.partnumber</td>
+                <td>@item.partnumber_program</td>
+                <td>@item.partnumber_revision</td>
+                <td>@item.partnumber_type</td>
+                <td class="@(item.partnumber_state == "ACTIVE" ? "Active" : "INACTIVE")">@item.partnumber_state</td>
+                
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#DataTable').DataTable({
+                "pageLength": 15,
+                buttons: [
+                    {
+                        extend: 'excel',
+                        title: $('h1').text(),
+                        autoFilter: true,
+                        className: 'btn-excel'
+                    }
+                ],
+                layout: {
+                    topStart: 'buttons'
+                },
+                initComplete: function () {
+                    this.api().columns().every(function (index) {
+                        if (index < 4) { // Aplica solo a las primeras 4 columnas
+                            var column = this;
+                            var input = document.createElement('input');
+                            input.type = 'search';
+                            // Desactivar el autocompletado del campo de búsqueda
+                            $('input[type="search"]').attr('autocomplete', 'off');
+                            input.placeholder = column.footer().textContent;
+
+                            $(input).appendTo($(column.footer()).empty())
+                                .on('input', function () {
+                                    if (column.search() !== this.value) {
+                                        column.search(this.value).draw();
+                                    }
+                                });
+                        }
+                    });
+                }
+
+            });
+
+        });
+
+    </script>
+}

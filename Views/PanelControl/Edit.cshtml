@@ -1,0 +1,101 @@
+﻿@model CRUD_QRVALIDATE.DTO.UsersDTO
+
+@{
+    Layout = null;
+}
+
+<div class="modal-body">
+    <form id="EditForm" asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        
+        <input type="hidden" asp-for="EmployeeID" />
+
+        <!-- Nombre -->
+        <div class="form-group">
+            <label asp-for="FirstName" class="control-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+
+        <!-- Apellido -->
+        <div class="form-group">
+            <label asp-for="LastName" class="control-label"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+
+        <!-- Número de empleado -->
+        <div class="form-group">
+            <label asp-for="EmployeeNumber" class="control-label"></label>
+            <input asp-for="EmployeeNumber" class="form-control" />
+            <span asp-validation-for="EmployeeNumber" class="text-danger"></span>
+        </div>
+
+        <!-- Área -->
+        <div class="form-group">
+            <label asp-for="Area" class="control-label">Área</label>
+            <select asp-for="Area" class="form-control">
+                <option value="T.I">T.I</option>
+                <option value="CALIDAD">CALIDAD</option>
+                <option value="INGENIERIA">INGENIERIA</option>
+                <option value="MATERIALES">MATERIALES</option>
+                <option value="PRODUCCION">PRODUCCION</option>
+            </select>
+            <span asp-validation-for="Area" class="text-danger"></span>
+        </div>
+
+        <!-- Rol -->
+        <div class="form-group">
+            <label asp-for="UserRole" class="control-label">Rol</label>
+            <select asp-for="UserRole" class="form-control">
+                <option value="ADMINISTRATOR">ADMINISTRADOR</option>
+                <option value="SUPERVISOR">SUPERVISOR</option>
+                <option value="USER">USUARIO</option>
+            </select>
+            <span asp-validation-for="UserRole" class="text-danger"></span>
+        </div>
+
+        <!-- Permisos -->
+        <div class="form-group">
+            <label class="control-label">Permisos</label>
+            <div>
+                @if (ViewBag.Permissions != null)
+                {
+                    foreach (var permission in (List<SelectListItem>)ViewBag.Permissions)
+                    {
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input"
+                                   name="SelectedPermissions"
+                                   value="@permission.Value"
+                            @(permission.Selected ? "checked" : "") />
+                            <label class="form-check-label">@permission.Text</label>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p>No hay permisos disponibles.</p>
+                }
+            </div>
+            <span asp-validation-for="SelectedPermissions" class="text-danger"></span>
+        </div>
+
+
+
+        <!-- Botón para enviar -->
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Actualizar Usuario</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    document.getElementById("EditForm").addEventListener("submit", function (event) {
+        const checkboxes = document.querySelectorAll('input[name="SelectedPermissions"]:checked');
+        if (checkboxes.length === 0) {
+            alert("Debes seleccionar al menos un permiso.");
+            event.preventDefault(); // Detiene el envío del formulario
+        }
+    });
+</script>

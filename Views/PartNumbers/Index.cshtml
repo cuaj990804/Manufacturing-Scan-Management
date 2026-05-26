@@ -1,0 +1,250 @@
+﻿@model IEnumerable<CRUD_QRVALIDATE.DTO.PartNumbersDTO>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+    body {
+        margin: 0;
+    }
+
+
+    .btn-excel {
+        background-color: #107C10; /* Verde oscuro similar al logo de Excel */
+        color: white; /* Texto blanco */
+        padding: 8px 16px; /* Espaciado interno */
+        border: none; /* Sin borde */
+        border-radius: 4px; /* Bordes redondeados */
+        cursor: pointer; /* Cursor en forma de mano al pasar por encima */
+    }
+
+        .btn-excel:hover {
+            background-color: #0F6B0F; /* Tono más oscuro al pasar el ratón */
+        }
+
+    .btn-add {
+        background-color: #276897; /* Verde oscuro similar al logo de Excel */
+        color: white; /* Texto blanco */
+        padding: 8px 16px; /* Espaciado interno */
+        border: none; /* Sin borde */
+        border-radius: 4px; /* Bordes redondeados */
+        cursor: pointer; /* Cursor en forma de mano al pasar por encima */
+    }
+
+        .btn-add:hover {
+            background-color: #234d6f; /* Tono más oscuro al pasar el ratón */
+        }
+
+    .INACTIVE {
+        color: #ff0000;
+        font-weight: bold;
+    }
+
+    .Active {
+        color: green;
+        font-weight: bold;
+    }
+
+</style>
+
+<h1>Numeros de parte</h1>
+<table class="table table-hover" id="DataTable">
+    <thead class="table-light">
+        <tr>
+            <th>Cliente</th>
+            <th>
+                Numero de parte
+            </th>
+            <th>
+                Programa
+            </th>
+            <th>
+                Descripción
+            </th>
+            <th>
+                PO
+            </th>
+            
+            <th>
+                Revision
+            </th>
+            <th>
+                Tipo
+            </th>
+            <th>
+                Estado
+            </th>
+           
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Customer.Customer</td>
+            <td>
+                @Html.DisplayFor(modelItem => item.partnumber)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.partnumber_program)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.partnumber_description)
+            </td>
+            <td>
+                    @Html.DisplayFor(modelItem => item.partnumber_po)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.partnumber_revision)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.partnumber_type)
+            </td>
+                <td class="@(item.partnumber_state == "ACTIVE" ? "Active" : "INACTIVE")">
+                    @(item.partnumber_state == "ACTIVE" ? "ACTIVADO" : item.partnumber_state == "INACTIVE" ? "DESACTIVADO" : item.partnumber_state)
+            </td>
+            <td>
+                    <button type="button" class="btn btn-dark  details-btn" data-id="@item.partnumber_id">Detalles</button>
+            </td>
+        </tr>
+}
+    </tbody>
+    <tfoot>
+        <tr>
+            <th>Cliente</th>
+            <th>Numero de parte</th>
+            <th>Programa</th>
+            <th>Descripción</th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+
+        </tr>
+    </tfoot>
+</table>
+
+
+<div class="modal fade" id="CreateModal" tabindex="-1" role="dialog" aria-labelledby="CreateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ModalTitle"></h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="CreateModalBody">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#DataTable').DataTable({
+                "pageLength": 15,
+                buttons: [
+                    {
+                        text: '<i class="bi bi-plus-lg"></i>',
+                        className: 'btn-add',
+                        action: function (e, dt, node, config) {
+                            $.get('@Url.Action("Create", "PartNumbers")', function (data) {
+                                $('#CreateModalBody').html(data); // Asegúrate de que 'CreateModalBody' coincida
+                                $('#ModalTitle').text('Crear Numero de parte');
+                                $('#CreateModal').modal('show');
+
+                                // Configura el formulario para enviar datos
+                                $('#CreateForm').on('submit', function (event) {
+                                    event.preventDefault(); // Evita el envío por defecto del formulario
+
+                                    // Confirmación antes de enviar el formulario
+                                    Swal.fire({
+                                        title: "¿Estás seguro?",
+                                        text: "¡Estás a punto de crear un nuevo registro!",
+                                        icon: "warning",
+                                        showCancelButton: true,
+                                        confirmButtonColor: "#3085d6",
+                                        cancelButtonColor: "#d33",
+                                        confirmButtonText: "Sí, crear"
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            // Enviar los datos del formulario mediante AJAX
+                                            $.ajax({
+                                                url: '@Url.Action("Create", "PartNumbers")',
+                                                type: 'POST',
+                                                data: $(this).serialize(), // Serializa el formulario
+                                                success: function (response) {
+                                                    if (response.success) {
+                                                        Swal.fire({
+                                                            icon: 'success',
+                                                            title: response.message,
+                                                            showConfirmButton: false,
+                                                            timer: 1500
+                                                        }).then(() => {
+
+                                                            window.location = "/PartNumbers/Index"; // Recarga la página o redirige
+                                                        });
+                                                    } else {
+                                                        Swal.fire('Error', response.message, 'error');
+                                                    }
+                                                },
+                                                error: function (xhr, status, error) {
+                                                    Swal.fire('Error', 'No se pudo crear el elemento.', 'error');
+                                                }
+                                            });
+                                        }
+                                    });
+                                });
+                            }).fail(function () {
+                                alert("Error al cargar la vista parcial.");
+                            });
+                        }
+                    },
+
+                    {
+                        extend: 'excel',
+                        title: $('h1').text(),
+                        autoFilter: true,
+                        className: 'btn-excel'
+                    }
+                ],
+                layout: {
+                    topStart: 'buttons'
+                },
+                initComplete: function () {
+                    this.api().columns().every(function (index) {
+                        if (index < 4) { // Aplica solo a las primeras 4 columnas
+                            var column = this;
+                            var input = document.createElement('input');
+                            input.type = 'search';
+                            // Desactivar el autocompletado del campo de búsqueda
+                            $('input[type="search"]').attr('autocomplete', 'off');
+                            input.placeholder = column.footer().textContent;
+
+                            $(input).appendTo($(column.footer()).empty())
+                                .on('input', function () {
+                                    if (column.search() !== this.value) {
+                                        column.search(this.value).draw();
+                                    }
+                                });
+                        }
+                    });
+                }
+
+            });
+
+            $(document).on('click', '.details-btn', function () {
+                var id = $(this).data('id');
+                $.get('@Url.Action("Details", "PartNumbers")', { id: id }, function (data) {
+                    $('#CreateModalBody').html(data);
+                    $('#ModalTitle').text('Detalles');
+                    $('#CreateModal').modal('show');
+                }).fail(function () {
+                    alert("Error al cargar los detalles del cliente.");
+                });
+            });
+
+        });
+
+    </script>
+}

@@ -1,0 +1,376 @@
+﻿
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+
+
+
+
+<style>
+
+
+    import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+.slide-container{
+  max-width: 1120px;
+  width: 100%;
+  padding: 40px 0;
+}
+.slide-content{
+  margin: 0 40px;
+  overflow: hidden;
+  border-radius: 25px;
+}
+.card{
+  border-radius: 25px;
+  background-color: #FFF;
+}
+.image-content,
+.card-content{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 14px;
+}
+.image-content{
+  position: relative;
+  row-gap: 5px;
+  padding: 25px 0;
+}
+.overlay{
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  background-color: #fff;
+  border-radius: 25px 25px 0 25px;
+}
+.overlay::before,
+.overlay::after{
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -40px;
+  height: 40px;
+  width: 40px;
+  background-color: #FFF;
+}
+.overlay::after{
+  border-radius: 0 25px 0 0;
+  background-color: #FFF;
+}
+.card-image{
+  position: relative;
+  height: 150px;
+  width: 150px;
+  border-radius: 50%;
+  background: #FFF;
+  padding: 3px;
+}
+.card-image .card-img{
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #fff;
+}
+.name{
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+}
+.description{
+  font-size: 14px;
+  color: #707070;
+  text-align: center;
+}
+.button{
+  border: none;
+  font-size: 16px;
+  color: #FFF;
+  padding: 8px 16px;
+  background-color: #4070F4;
+  border-radius: 6px;
+  margin: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.button:hover{
+  background: #265DF2;
+}
+.swiper-navBtn{
+  color: #6E93f7;
+  transition: color 0.3s ease;
+}
+.swiper-navBtn:hover{
+  color: #4070F4;
+}
+.swiper-navBtn::before,
+.swiper-navBtn::after{
+  font-size: 35px;
+}
+.swiper-button-next{
+  right: 0;
+}
+.swiper-button-prev{
+  left: 0;
+}
+.swiper-pagination-bullet{
+  background-color: #6E93f7;
+  opacity: 1;
+}
+.swiper-pagination-bullet-active{
+  background-color: #4070F4;
+}
+media screen and (max-width: 768px) {
+  .slide-content{
+    margin: 0 10px;
+  }
+  .swiper-navBtn{
+    display: none;
+  }
+}    
+
+  
+</style>
+
+
+<div class="slide-container swiper">
+    <div class="slide-content">
+        <div class="card-wrapper swiper-wrapper">
+            @if (User.HasClaim("Permission", "Validacion QR"))
+            {
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/issues-icon.jpg" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">EVENTOS</h2>
+                        <p class="description">
+                            Consulta eventos anteriores como eliminación de registros,
+                            reemplazo de etiquetas, ajuste de cantidades y autorizaciones por bloqueo.
+                        </p>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "Issues")'">Acceder</button>
+
+                    </div>
+                </div>
+
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/qr-icon.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">JULIANAS</h2>
+                        <p class="description">
+                            Consulta etiquetas julianas escaneadas, elimina etiquetas
+                            cuando sea necesario y visualiza el contenedor al que está vinculada cada etiqueta.
+                        </p>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "Julians")'">Acceder</button>
+                    </div>
+                </div>
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/box-icon.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">CONTAINERS</h2>
+                        <p class="description">
+                            Consulta etiquetas contenedor iniciados o finalizados, elimina contenedores
+                            cuando sea necesario.
+                        </p>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "Containers")'">Acceder</button>
+                    </div>
+                </div>
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/electrictest-icon.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">PRUEBA ELECTRICA</h2>
+                        <p class="description">
+                            Consulta los volantes que han sido sometidos a prueba eléctrica y han cumplido satisfactoriamente con la aprobación.
+                            
+                        </p>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "JulianTestViews")'">Acceder</button>
+                    </div>
+                </div>
+            }
+            @if (User.HasClaim("Permission", "Base de datos"))
+            {
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/icon-customers.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">CLIENTES</h2>
+                        <p class="description">
+                            Consulta la base de datos de los Clientes para realizar altas y modificaciones.
+                        </p>
+                        <br>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "Customers")'">Acceder</button>
+
+                    </div>
+                </div>
+
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/icon-suppliers.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">PROVEEDORES</h2>
+                        <p class="description">
+                            Consulta la base de datos de los proveedores para realizar altas, bajas y modificaciones.
+                        </p>
+                        <br>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "Suppliers")'">Acceder</button>
+
+                    </div>
+                </div>
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/partnumber-icon.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">Numeros de parte</h2>
+                        <p class="description">
+                            Consulta la base de datos de las etiquetas julianas para realizar altas, bajas y modificaciones.
+                        </p>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "PartNumbers")'">Acceder</button>
+
+                    </div>
+                </div>
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/icon-Master.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">Master</h2>
+                        <p class="description">
+                            Consulta la base de datos de las etiquetas Master.
+                        </p>
+                        <br>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "MasterView")'">Acceder</button>
+
+                    </div>
+                </div>
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/icon-juliandb.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">Julianas</h2>
+                        <p class="description">
+                            Consulta la base de datos de las etiquetas julianas.
+                        </p>
+                        <br>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "JulianView")'">Acceder</button>
+
+                    </div>
+                </div>
+
+                <div class="card swiper-slide">
+                    <div class="image-content">
+                        <span class="overlay"></span>
+                        <div class="card-image">
+                            <img src="/Assets/Icon-Hide.png" alt="" class="card-img">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h2 class="name">Hides</h2>
+                        <p class="description">
+                            Consulta la base de datos de las etiquetas Hide.
+                        </p>
+                        <br><br>
+                        <button class="button" onclick="location.href='@Url.Action("Index", "HideView")'">Acceder</button>
+
+                    </div>
+                </div>
+            }
+            
+            
+            
+
+          
+        </div>
+
+
+    </div>
+    <div class="swiper-button-next swiper-navBtn"></div>
+    <div class="swiper-button-prev swiper-navBtn"></div>
+    <div class="swiper-pagination"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+    var swiper = new Swiper(".slide-content", {
+    slidesPerView: 3,
+    spaceBetween: 25,
+    loop: true,
+    centerSlide: 'true',
+    fade: 'true',
+    grabCursor: 'true',
+    pagination: {
+      el: ".swiper-pagination",
+      clickable: true,
+      dynamicBullets: true,
+    },
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev",
+    },
+    breakpoints:{
+        0: {
+            slidesPerView: 1,
+        },
+        520: {
+            slidesPerView: 2,
+        },
+        950: {
+            slidesPerView: 3,
+        },
+    },
+  });
+</script>
+
+

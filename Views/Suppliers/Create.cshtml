@@ -1,0 +1,66 @@
+﻿@model CRUD_QRVALIDATE.DTO.SuppliersDTO
+
+@{
+    Layout = null;
+}
+<style>
+    .required:after {
+        content: " *";
+        color: red;
+    }
+
+    /* Opcional: Si quieres asegurarte de que el label no tenga color rojo en todo el texto, usa este estilo */
+    .required {
+        color: black;
+    }
+</style>
+
+<div class="modal-body">
+    <form asp-action="Create" id="CreateForm" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group">
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <label asp-for="supplier_name" class="control-label required">Nombre del proveedor</label>
+                    <input asp-for="supplier_name" class="form-control" autocomplete="off" required />
+                    <span asp-validation-for="supplier_name" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <label asp-for="supplier_address1" class="control-label required">Direccion #1</label>
+                    <input asp-for="supplier_address1" class="form-control" placeholder="Ingrese calle, número, colonia y CP" autocomplete="off" required />
+                    <small class="form-text text-muted">Ejemplo: AV. CRISTOBAL COLON 22101, P. INDUSTRIAL</small>
+                    <span asp-validation-for="supplier_address1" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <label asp-for="supplier_address2" class="control-label required">Direccion #2</label>
+                    <input asp-for="supplier_address2" class="form-control" placeholder="Ingrese CP, ciudad y estado" autocomplete="off" required />
+                    <small class="form-text text-muted">Ejemplo: CHIHUAHUA, CHIHUAHUA, 31170</small>
+                    <span asp-validation-for="supplier_address2" class="text-danger"></span>
+                </div>
+            </div>
+
+        </div>
+
+
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="submit" id="btn-add" form="CreateForm" class="btn btn-primary guardar-btn">Guardar</button>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        $('input').on('input', function () {
+            $(this).val($(this).val().toUpperCase());
+        });
+
+    });
+</script>

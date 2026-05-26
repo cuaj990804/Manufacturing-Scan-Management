@@ -1,0 +1,261 @@
+﻿@model IEnumerable<CRUD_QRVALIDATE.DTO.IssuesDTO>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+
+<style>
+    .long-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 400px; 
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+
+    .btn-excel {
+        background-color: #107C10; /* Verde oscuro similar al logo de Excel */
+        color: white; /* Texto blanco */
+        padding: 8px 16px; /* Espaciado interno */
+        border: none; /* Sin borde */
+        border-radius: 4px; /* Bordes redondeados */
+        cursor: pointer; /* Cursor en forma de mano al pasar por encima */
+    }
+
+
+        .btn-excel:hover {
+            background-color: #0F6B0F; /* Tono más oscuro al pasar el ratón */
+        }
+
+    .btn-filter-active {
+        background-color: red; /* Color rojo cuando el filtro está activo */
+        color: white;
+    }
+
+        .btn-filter-active:hover {
+        background-color: #e60000; /* Rojo más oscuro para el hover del botón de filtro */
+    }
+</style>
+
+
+<h1>Eventos</h1>
+
+
+
+<table class="table table-hover" id="DataTable">
+    <thead class="table-light">
+        <tr>
+            <th>
+                Cliente
+            </th>
+            <th>
+                Codigo Contenedor
+            </th>
+            <th>
+                Codigo Juliana
+            </th>
+            <th>
+                Descripción
+            </th>
+            <th>
+                Auditor
+            </th>
+
+            <th>
+                Supervisor
+            </th>
+            <th>
+                Fecha
+            </th>
+            <th>
+                Hora
+            </th>
+
+        </tr>
+    </thead>
+    <tbody class="table-group-divider">
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td> @Html.DisplayFor(modelItem => item.issues_customer)</td>
+                <td>
+                    <span class="long-text" title="@item.issues_master_code">
+                        @item.issues_master_code
+                    </span>
+                </td>
+                <td>
+                    <span class="long-text" title="@item.issues_juliana_code">
+                        @item.issues_juliana_code
+                    </span>
+                </td>
+                <td>
+                    <span class="long-text" data-toggle="tooltip" data-placement="bottom" title="@item.issues_description">
+                        @item.issues_description
+                    </span>
+
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.issues_auditor_employee_number)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.issues_supervisor_employee_number)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.issues_date)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.issues_hour)
+                </td>
+
+  
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<!-- Modal para DatePicker -->
+<div class="modal fade" id="DatePickerModal" tabindex="-1" role="dialog" aria-labelledby="DatePickerModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="DatePickerModalLabel">Selecciona un rango de fecha</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label for="startDatePicker">Fecha de inicio</label>
+                        <div class='input-group date' id='startDatePicker'>
+                            <input type='date' class="form-control" id="min" />
+                            <span class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="endDatePicker">Fecha de término</label>
+                        <div class='input-group date' id='endDatePicker'>
+                            <input type='date' class="form-control" id="max" />
+                            <span class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="clearDateRange">Limpiar Filtros</button>
+                <button type="button" class="btn btn-primary" id="applyDateRange">Aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip();
+            });
+            // Initialize DataTable
+            var table = $('#DataTable').DataTable({
+                columnDefs: [
+                   
+                    { targets: 3, width: '40%' }
+                ],
+                autoWidth: false,
+                buttons: [
+                    {
+                        text: 'Filtro',
+                        className: 'btn-date-picker',
+                        action: function (e, dt, node, config) {
+                            $('#DatePickerModal').modal('show');
+                        }
+                    },
+                    {
+                        extend: 'excel',
+                        title: $('h1').text(),
+                        autoFilter: true,
+                        className: 'btn-excel'
+                    }
+                ],
+                layout: {
+                    topStart: 'buttons'
+                },
+                order: [
+                    [6, 'desc'], // Primera columna por la que quieres ordenar (index 0) en orden ascendente
+                    [7, 'desc']  // Segunda columna por la que quieres ordenar (index 1) en orden ascendente
+                ],
+            });
+            // Desactivar el autocompletado del campo de búsqueda
+            $('input[type="search"]').attr('autocomplete', 'off');
+
+            // Función de filtrado personalizada
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                var min = $('#min').val() ? new Date($('#min').val()) : null;
+                var max = $('#max').val() ? new Date($('#max').val()) : null;
+
+                if (min !== null && max !== null && min.getTime() === max.getTime()) {
+                    max.setHours(23, 59, 59, 999);
+                } else if (max !== null) {
+                    max.setHours(23, 59, 59, 999); // Incluir todo el día hasta las 23:59:59
+                }
+
+                if ($('#DataTable').DataTable().search()) {
+                    $('.btn-date-picker').addClass('btn-danger'); // Agregar clase de Bootstrap para botón rojo
+                } else {
+                    $('.btn-date-picker').removeClass('btn-danger'); // Remover clase de Bootstrap para botón rojo
+                }
+
+
+
+                var date = new Date(data[6]); // use data for the date column
+
+                if (
+                    (min === null && max === null) ||
+                    (min === null && date <= max) ||
+                    (min <= date && max === null) ||
+                    (min <= date && date <= max)
+                ) {
+                    return true;
+                }
+                return false;
+            });
+
+            // Apply button click event to filter the table
+            $('#applyDateRange').on('click', function () {
+                var min = $('#min').val() ? new Date($('#min').val()) : null;
+                var max = $('#max').val() ? new Date($('#max').val()) : null;
+                if (min !== null && max !== null && min > max) {
+                    alert('La fecha de inicio no puede ser posterior a la fecha de fin.');
+                    return;
+                }
+                $('.btn-date-picker').addClass('btn-filter-active');
+                $('#DatePickerModal').modal('hide');
+                table.draw();
+
+
+            });
+
+            
+
+            // Botón de limpiar filtros
+            $('#clearDateRange').on('click', function () {
+                $('#min').val('');
+                $('#max').val('');
+                $('#DatePickerModal').modal('hide');
+                table.draw();
+
+                // Quitar la clase de filtro activo
+                $('.btn-date-picker').removeClass('btn-filter-active');
+            });
+
+            
+        });
+    </script>
+}
